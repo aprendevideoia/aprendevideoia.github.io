@@ -16,6 +16,6 @@ window.CURSO = {
       { id: "c32", num: "3.2", titulo: "Movimiento y 3D", dur: "0:55" },
       { id: "c33", num: "3.3", titulo: "Etiquetas, colores, efectos y música", dur: "0:56" } ] }
   ],
-  extras: ["Biblioteca de prompts", "Plantillas de guion y escenas", "Certificado del programa", "Comunidad de alumnos"]
+  extras: ["Pack de recursos en PDF (15 páginas): prompts, plantillas, guiones de ejemplo y checklist", "Certificado del programa", "Comunidad de alumnos"]
 };
 window.esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));

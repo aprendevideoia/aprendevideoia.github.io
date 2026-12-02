@@ -31,6 +31,7 @@ export { CONFIG, onAuthStateChanged, signInWithEmailAndPassword, createUserWithE
 
 export const isAdmin = u => !!u && !!u.email && CONFIG.adminEmails.map(e => e.toLowerCase()).includes(u.email.toLowerCase());
 export const videoURL = id => getDownloadURL(sref(storage, "clases/" + id + ".mp4"));
+export const archivoURL = name => getDownloadURL(sref(storage, "clases/" + name));
 export const reclamarCompra = () => httpsCallable(fns, "reclamarCompra")({}).then(r => r.data);
 export const emitirCertificado = name => httpsCallable(fns, "emitirCertificado")({ name }).then(r => r.data);
 export const wa = txt => "https://wa.me/" + CONFIG.whatsapp + "?text=" + encodeURIComponent(txt);
