@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" type="image/svg+xml" href="../assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/aprende.css">
+<title>Comprar · Aprende VideoIA</title>
+<style>.box{width:min(520px,100%)}.item{display:flex;gap:14px;align-items:flex-start;border:1.5px solid var(--ac);background:#F5F7FF;border-radius:12px;padding:16px;margin-bottom:10px}.item img{width:44px;height:44px}.item b{display:block;font-family:var(--hd);font-size:18px}.item small{color:var(--muted);font-size:14px}.item .p{margin-left:auto;white-space:nowrap;font:600 20px var(--hd)}.who{font-size:14px;color:var(--muted);background:#F7F8F9;border-radius:9px;padding:10px 12px;margin:12px 0 0}.who b{color:var(--ink)}.who button{background:none;border:0;color:var(--ac);cursor:pointer;font:500 14px Inter,sans-serif;padding:0;margin-left:6px}.msg{margin-top:12px;font-size:14px;border-radius:9px;padding:10px 12px;background:#FEF3C7;color:#92400E}.spin{width:28px;height:28px;border:3px solid #E3E6EA;border-top-color:var(--ac);border-radius:50%;animation:r .8s linear infinite;margin:20px auto}@keyframes r{to{transform:rotate(360deg)}}</style>
+</head>
+<body class="mini">
+<header class="site"><div class="w"><a class="logo" href="../index.html"><img src="../assets/logo.svg" alt="">Aprende VideoIA</a><nav class="mn"><a class="in" href="../index.html">← Volver a la página</a></nav></div></header>
+<main><div class="w" style="display:grid;place-items:center;width:100%"><div class="box" id="box"><div class="spin"></div></div></div></main>
+<script src="../js/curso.js"></script>
+<script type="module">
+import { trk } from "../js/pixel.js";
+import { auth, db, LISTO, avisoConfig, onAuthStateChanged, signOut, doc, getDoc, ensureProfile, linkHotmart, CONFIG } from "../js/firebase.js";
+avisoConfig();
+const box = document.getElementById("box");
+if (!LISTO) box.innerHTML = '<h1>Compra no disponible</h1><p>La tienda aún no está conectada.</p>';
+else onAuthStateChanged(auth, async u => {
+  if (!u) { location.href = "../cuenta/index.html?next=comprar&m=up"; return; }
+  const p = await ensureProfile(u).catch(() => ({}));
+  if (p.access) {
+    box.innerHTML = '<h1>Ya tienes el curso</h1><p>Tu cuenta <b>' + esc(u.email) + '</b> ya tiene Aprende VideoIA activo.</p><a class="btn pri" style="width:100%" href="../aula/index.html">Entrar al aula →</a>';
+    return;
+  }
+  const link = linkHotmart(u, p.name);
+  box.innerHTML = '<h1>Tu compra</h1><p>Pago único. Tu curso se activa al instante en esta cuenta.</p>'
+    + '<div class="item"><img src="../assets/logo.svg" alt=""><span><b>Aprende VideoIA</b><small>Bienvenida + 6 clases, plantillas, certificado y comunidad</small></span><span class="p">' + esc(CURSO.precio) + '</span></div>'
+    + '<div class="who">Se activará en <b>' + esc(u.email) + '</b><button id="otra" type="button">Usar otra cuenta</button></div>'
+    + (link ? '<a class="btn pri" style="width:100%;margin-top:16px" id="pay" href="' + esc(link) + '">Ir a pagar con Hotmart →</a>' : '<div class="msg">Falta poner el link de pago de Hotmart en js/config.js.</div>')
+    + '<p class="note" style="text-align:center">🛡️ Garantía de 7 días · 🔒 Pago seguro con Hotmart · Pagas en la moneda de tu país</p>'
+    + '<p class="note">Usa en Hotmart <b>el mismo correo</b> de tu cuenta. Al terminar el pago volverás aquí con el curso activo.</p>';
+  document.getElementById("otra").onclick = () => signOut(auth).then(() => location.href = "../cuenta/index.html?next=comprar");
+  const pay = document.getElementById("pay");
+  if (pay) pay.addEventListener("click", () => trk("InitiateCheckout", { content_name: "Aprende VideoIA", content_ids: ["videoia"], currency: "USD", value: 9 }));
+});
+</script>
+</body>
+</html>
