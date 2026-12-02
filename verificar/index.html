@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" type="image/svg+xml" href="../assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/aprende.css">
+<title>Verificar certificado · Aprende VideoIA</title>
+<style>.res{margin-top:16px;border-radius:12px;padding:16px;font-size:15px}.res.y{background:#ECFDF3;border:1px solid #BBF7D0;color:#14532D}.res.n{background:#FEF2F2;border:1px solid #FECACA;color:#7F1D1D}</style>
+</head>
+<body class="mini">
+<header class="site"><div class="w"><a class="logo" href="../index.html"><img src="../assets/logo.svg" alt="">Aprende VideoIA</a><nav class="mn"><a class="in" href="../index.html">← Volver a la página</a></nav></div></header>
+<main><div class="w" style="display:grid;place-items:center;width:100%"><div class="box">
+  <h1>Verificar certificado</h1>
+  <p>Escribe el código que aparece en el certificado.</p>
+  <form id="f"><label for="cd">Código</label><input id="cd" placeholder="AVIA-2026-XXXXXX" autocomplete="off" maxlength="30" style="text-transform:uppercase;font-family:var(--mono)"><button class="btn pri" style="width:100%;margin-top:14px">Verificar</button></form>
+  <div id="res" hidden></div>
+</div></div></main>
+<script src="../js/curso.js"></script>
+<script type="module">
+import "../js/pixel.js";
+import { db, LISTO, avisoConfig, doc, getDoc } from "../js/firebase.js";
+avisoConfig();
+const cd = document.getElementById("cd"), res = document.getElementById("res");
+const q = new URLSearchParams(location.search).get("c"); if (q) cd.value = q;
+async function check() {
+  const c = cd.value.trim().toUpperCase();
+  if (!/^[A-Z0-9-]{6,30}$/.test(c)) { show(null); return; }
+  try { const s = await getDoc(doc(db, "certs", c)); show(s.exists() ? s.data() : null); } catch (e) { show(null); }
+}
+function show(d) {
+  res.hidden = false; res.className = "res " + (d ? "y" : "n");
+  res.innerHTML = d ? "✓ <b>Certificado válido.</b><br>" + esc(d.name) + " completó el curso " + esc(d.course) + " el " + esc(d.date) + "." : "No encontramos un certificado con ese código. Revisa que esté bien escrito.";
+}
+document.getElementById("f").addEventListener("submit", e => { e.preventDefault(); check(); });
+if (q && LISTO) check();
+</script>
+</body>
+</html>
