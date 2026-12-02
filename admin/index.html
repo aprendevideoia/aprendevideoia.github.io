@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" type="image/svg+xml" href="../assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/aprende.css">
+<title>Admin · Aprende VideoIA</title>
+<style>
+.top{background:var(--g);border-bottom:1px solid #1F252E}
+.top .w{display:flex;align-items:center;justify-content:space-between;height:60px;gap:12px}
+.top a.help{color:#C9CED6;font-size:14px;text-decoration:none;border:1px solid #2A313B;border-radius:8px;padding:7px 10px;white-space:nowrap}
+h1{font-size:clamp(28px,3.4vw,38px);margin:28px 0 6px}
+.sub{color:var(--muted);margin:0 0 22px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:22px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.kpi span{font-size:13px;color:var(--muted)}
+.kpi b{display:block;font:600 30px/1.1 var(--hd);margin-top:6px;letter-spacing:-.02em;white-space:nowrap}
+.tb{display:flex;gap:6px;overflow-x:auto;border-bottom:1px solid var(--line);margin-bottom:16px}
+.tb button{background:none;border:0;padding:11px 12px;font:500 15px Inter,sans-serif;color:var(--muted);cursor:pointer;white-space:nowrap}
+.tb button.on{color:var(--ink);font-weight:600;box-shadow:inset 0 -2px 0 var(--ac)}
+.tb button i{font-style:normal;background:#EEF0F3;border-radius:999px;padding:1px 7px;font-size:12px;margin-left:4px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.tools input{max-width:320px}
+.tw{overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:14px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:12px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{background:#F7F8F9;font-weight:600;font-size:13px;color:var(--muted);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td small{display:block;color:var(--muted);font-size:12px}
+.pill{font:600 11px/1 Inter,sans-serif;border-radius:999px;padding:5px 9px;white-space:nowrap;display:inline-block}
+.pill.y{background:#DCFCE7;color:#166534}.pill.n{background:#EEF0F3;color:#5B6470}.pill.w{background:#FEF3C7;color:#92400E}.pill.p{background:#EEF2FF;color:#1E3A9E}
+.sw{position:relative;display:inline-block;width:44px;height:26px}
+.sw input{opacity:0;width:0;height:0}
+.sw span{position:absolute;inset:0;background:#CDD2D8;border-radius:99px;cursor:pointer;transition:.2s}
+.sw span::before{content:"";position:absolute;width:20px;height:20px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
+.sw input:checked+span{background:var(--ok)}
+.sw input:checked+span::before{transform:translateX(18px)}
+.sb{background:#fff;border:1px solid #CDD2D8;border-radius:8px;padding:7px 10px;font:500 13px Inter,sans-serif;cursor:pointer;white-space:nowrap;text-decoration:none;color:var(--ink);display:inline-block}
+.sb.wa{border-color:#25D366;color:#166534}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--g);color:#fff;padding:12px 18px;border-radius:10px;font-size:14px;opacity:0;transition:.25s;pointer-events:none}
+.toast.on{opacity:1}
+.mono{font-family:var(--mono);font-size:12.5px}
+@media(max-width:760px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.gate{padding:60px 0;text-align:center;color:var(--muted)}
+</style>
+</head>
+<body>
+<header class="top"><div class="w"><a class="logo" href="../index.html"><img src="../assets/logo.svg" alt="">Aprende VideoIA<small>ADMIN</small></a><a class="help" href="../aula/index.html">Ir al aula →</a></div></header>
+<main class="w" style="padding-bottom:60px">
+  <h1>Panel de administración</h1>
+  <p class="sub">Alumnos, ventas de Hotmart y reseñas. Solo lo ve tu correo de administrador.</p>
+  <div id="gate" class="gate">Cargando…</div>
+  <div id="app" hidden>
+    <div class="kpis" id="kpis"></div>
+    <div class="tb" id="tb"></div>
+    <div class="tools"><input id="q" placeholder="Buscar por nombre o correo" aria-label="Buscar"><button class="sb" id="reload">↻ Actualizar</button></div>
+    <div class="tw"><table id="tbl"></table></div>
+  </div>
+</main>
+<div class="toast" id="toast"></div>
+<script src="../js/curso.js"></script>
+<script type="module">
+import { auth, db, LISTO, avisoConfig, isAdmin, onAuthStateChanged, collection, getDocs, doc, updateDoc, deleteDoc, wa } from "../js/firebase.js";
+avisoConfig();
+const TOTAL = CURSO.modulos.reduce((n, m) => n + m.clases.length, 0);
+const TABS = [["alumnos", "Alumnos"], ["ventas", "Ventas"], ["pendientes", "Compras sin cuenta"], ["interesados", "Registrados sin compra"], ["abandonos", "Carritos abandonados"], ["resenas", "Reseñas"]];
+let t = "alumnos", D = {};
+const $ = id => document.getElementById(id);
+const toast = m => { const x = $("toast"); x.textContent = m; x.classList.add("on"); clearTimeout(x._t); x._t = setTimeout(() => x.classList.remove("on"), 2400); };
+const fecha = ts => { const d = ts && ts.toDate ? ts.toDate() : null; return d ? d.toLocaleString("es-CL", { dateStyle: "short", timeStyle: "short" }) : "—"; };
+const ms = ts => (ts && ts.toMillis ? ts.toMillis() : 0);
+const money = (v, c) => v == null ? "—" : (c || "") + " " + Number(v).toLocaleString("es-CL");
+const waLink = (n, txt) => "https://wa.me/?text=" + encodeURIComponent(txt.replace("{n}", String(n || "").split(" ")[0] || ""));
+
+async function cargar() {
+  const get = async c => (await getDocs(collection(db, c)).catch(e => { console.error(c, e); return { docs: [] }; })).docs.map(d => ({ id: d.id, ...d.data() }));
+  const [users, progress, ventas, pendientes, abandonos, resenas] = await Promise.all(["users", "progress", "ventas", "pendientes", "abandonos", "resenas"].map(get));
+  const pr = Object.fromEntries(progress.map(p => [p.id, Object.values(p.done || {}).filter(Boolean).length]));
+  users.forEach(u => u.avance = Math.round((pr[u.id] || 0) / TOTAL * 100));
+  const desc = (a, b) => ms(b.createdAt || b.creada || b.fecha || b.actualizado) - ms(a.createdAt || a.creada || a.fecha || a.actualizado);
+  D = { alumnos: users.filter(u => u.access).sort(desc), interesados: users.filter(u => !u.access).sort(desc), ventas: ventas.sort(desc), pendientes: pendientes.sort(desc), abandonos: abandonos.sort(desc), resenas: resenas.sort(desc), _users: users };
+  kpis(); render();
+}
+function kpis() {
+  const ok = D.ventas.filter(v => (v.activado || v.pendiente) && !v.revertida);
+  const porMoneda = {}; ok.forEach(v => { if (v.valor != null) porMoneda[v.moneda || ""] = (porMoneda[v.moneda || ""] || 0) + Number(v.valor); });
+  const ing = Object.entries(porMoneda).map(([c, v]) => money(Math.round(v * 100) / 100, c)).join(" · ") || "—";
+  $("kpis").innerHTML = [["Alumnos activos", D.alumnos.length], ["Ventas aprobadas", ok.length], ["Ingresos (bruto)", ing], ["Carritos abandonados", D.abandonos.length]].map(k => '<div class="kpi"><span>' + k[0] + "</span><b>" + esc(k[1]) + "</b></div>").join("");
+  $("tb").innerHTML = TABS.map(([k, l]) => '<button data-t="' + k + '" class="' + (k === t ? "on" : "") + '">' + l + "<i>" + D[k].length + "</i></button>").join("");
+}
+function render() {
+  const q = $("q").value.toLowerCase(), rows = D[t].filter(r => ((r.name || "") + " " + (r.email || r.id || "")).toLowerCase().includes(q));
+  const sw = r => '<label class="sw"><input type="checkbox" data-u="' + esc(r.id) + '"' + (r.access ? " checked" : "") + '><span></span></label>';
+  const persona = r => esc(r.name || "—") + "<small>" + esc(r.email || "") + "</small>";
+  let h = "";
+  if (t === "alumnos" || t === "interesados") {
+    h = "<tr><th>Alumno</th><th>Registro</th><th>Compra</th><th>Avance</th><th>Acceso</th><th></th></tr>" + rows.map(r => "<tr><td>" + persona(r) + "</td><td>" + fecha(r.createdAt) + "</td><td>" + (r.compra ? esc(r.compra.via || "") + "<small class=mono>" + esc(r.compra.transaccion || "manual") + "</small>" : "—") + (r.reembolso ? '<small style="color:#B91C1C">' + esc(r.reembolso) + "</small>" : "") + "</td><td>" + r.avance + "%</td><td>" + sw(r) + '</td><td><a class="sb wa" target="_blank" rel="noopener" href="' + esc(waLink(r.name, t === "alumnos" ? "Hola {n}, ¡bienvenido a Aprende VideoIA! Ya puedes entrar al aula." : "Hola {n}, vi que creaste tu cuenta en Aprende VideoIA. ¿Te ayudo con algo para empezar?")) + '">WhatsApp</a></td></tr>').join("");
+  } else if (t === "ventas") {
+    h = "<tr><th>Comprador</th><th>Fecha</th><th>Monto</th><th>Evento</th><th>Acceso</th></tr>" + rows.map(r => "<tr><td>" + persona(r) + "<small class=mono>" + esc(r.transaccion || r.id) + "</small></td><td class=mono>" + fecha(r.creada || r.actualizado) + "</td><td><b>" + esc(money(r.valor, r.moneda)) + "</b></td><td><small class=mono>" + esc(r.evento || "") + "</small></td><td>" + (r.revertida ? '<span class="pill w">Reembolsada</span>' : r.activado ? '<span class="pill y">Otorgado</span>' : r.pendiente ? '<span class="pill p">Esperando cuenta</span>' : '<span class="pill n">' + esc(r.estado || "—") + "</span>") + "</td></tr>").join("");
+  } else if (t === "pendientes") {
+    h = "<tr><th>Comprador</th><th>Fecha</th><th>Monto</th><th></th></tr>" + rows.map(r => "<tr><td>" + persona({ ...r, email: r.email || r.id }) + "</td><td>" + fecha(r.fecha) + "</td><td>" + esc(money(r.valor, r.moneda)) + '</td><td><a class="sb wa" target="_blank" rel="noopener" href="' + esc(waLink(r.name, "Hola {n}, gracias por comprar Aprende VideoIA. Para entrar, crea tu cuenta en la web con el mismo correo de tu compra.")) + '">Avisar</a></td></tr>').join("");
+  } else if (t === "abandonos") {
+    h = "<tr><th>Persona</th><th>Fecha</th><th>Teléfono</th><th></th></tr>" + rows.map(r => "<tr><td>" + persona(r) + "</td><td>" + fecha(r.fecha) + "</td><td class=mono>" + esc(r.phone || "—") + '</td><td>' + (r.phone ? '<a class="sb wa" target="_blank" rel="noopener" href="https://wa.me/' + esc(String(r.phone).replace(/\D/g, "")) + "?text=" + encodeURIComponent("Hola " + (String(r.name || "").split(" ")[0]) + ", vi que quedaste a un paso de entrar a Aprende VideoIA. ¿Te ayudo con el pago?") + '">Escribir</a> ' : "") + '<button class="sb" data-del="abandonos/' + esc(r.id) + '">Quitar</button></td></tr>').join("");
+  } else {
+    h = "<tr><th>Alumno</th><th>Fecha</th><th>Nota</th><th>Reseña</th><th>Estado</th></tr>" + rows.map(r => "<tr><td>" + esc(r.name) + "</td><td>" + fecha(r.createdAt) + "</td><td>" + "★".repeat(r.stars || 0) + "</td><td>" + esc(r.text) + '</td><td><button class="sb" data-r="' + esc(r.id) + '">' + (r.aprobada ? "Ocultar" : "Publicar") + '</button> <button class="sb" data-del="resenas/' + esc(r.id) + '">Borrar</button></td></tr>').join("");
+  }
+  $("tbl").innerHTML = rows.length ? h : '<tr><td style="text-align:center;color:var(--muted);padding:28px">Nada por aquí todavía.</td></tr>';
+}
+$("tb").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { t = b.dataset.t; kpis(); render(); } });
+$("q").addEventListener("input", render);
+$("reload").onclick = () => cargar().then(() => toast("Actualizado"));
+$("tbl").addEventListener("change", async e => {
+  const id = e.target.dataset.u; if (!id) return;
+  const on = e.target.checked, u = D._users.find(x => x.id === id);
+  try {
+    await updateDoc(doc(db, "users", id), on ? { access: true, compra: u.compra || { via: "manual" } } : { access: false });
+    u.access = on; await cargar(); toast(on ? "Acceso activado para " + (u.name || u.email) : "Acceso quitado a " + (u.name || u.email));
+  } catch (err) { e.target.checked = !on; toast("No se pudo cambiar: " + (err.code || err.message)); }
+});
+$("tbl").addEventListener("click", async e => {
+  const r = e.target.dataset.r, del = e.target.dataset.del;
+  try {
+    if (r) { const x = D.resenas.find(v => v.id === r); await updateDoc(doc(db, "resenas", r), { aprobada: !x.aprobada }); toast(x.aprobada ? "Reseña oculta" : "Reseña publicada en la página"); await cargar(); }
+    if (del && confirm("¿Quitar este registro?")) { const [c, id] = del.split("/"); await deleteDoc(doc(db, c, id)); toast("Quitado"); await cargar(); }
+  } catch (err) { toast("Error: " + (err.code || err.message)); }
+});
+if (LISTO) onAuthStateChanged(auth, u => {
+  if (!u) { location.href = "../cuenta/index.html"; return; }
+  if (!isAdmin(u)) { $("gate").innerHTML = "Esta sección es solo para el administrador. <a href='../aula/index.html'>Ir al aula</a>"; return; }
+  $("gate").hidden = true; $("app").hidden = false; cargar();
+});
+</script>
+</body>
+</html>
