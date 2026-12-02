@@ -83,6 +83,16 @@ section.s{padding:88px 0 24px}
 .req li svg{flex:none;margin-top:3px}
 .req .ai{margin-top:16px;background:#1B2130;border:1px solid #2E3A55;border-radius:10px;padding:14px;font-size:15px;color:#DCE4FF}
 .req .ai b{color:var(--sp)}
+.pack{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(28px,4vw,64px);align-items:center}
+.pack img{width:100%;height:auto}
+.pack h2{margin:14px 0 16px}
+.pack>div>p{color:var(--muted);font-size:17px;margin:0 0 22px;max-width:480px}
+.pack ul{list-style:none;margin:0 0 26px;padding:0;display:grid;gap:12px}
+.pack li{display:flex;gap:12px;align-items:flex-start;font-size:16px}
+.pack li svg{flex:none;margin-top:3px}
+.pack li b{font-weight:600}
+.pack li span{color:var(--muted)}
+@media(max-width:900px){.pack{grid-template-columns:1fr}.pack img{max-width:520px;margin:0 auto}}
 .ext{padding:22px}
 .ext h3{font-size:19px;margin-bottom:10px}
 .ext ul{margin:0;padding-left:20px;color:var(--muted);display:grid;gap:4px;font-size:15px}
@@ -169,7 +179,7 @@ dialog .x{position:absolute;top:8px;right:8px;z-index:2;background:rgba(0,0,0,.6
 <section class="hero grid-bg" id="inicio">
   <div class="w">
     <div>
-      <span class="chip">CURSO DESDE CERO · 2D Y 3D</span>
+      <span class="chip">MINI CURSO PRÁCTICO · 2D Y 3D</span>
       <h1>Aprende a crear videos animados <span>con IA</span>, desde cero.</h1>
       <p class="sub">Sin grabar, sin cámara y sin saber programar. Un método claro, paso a paso: <b>tú pones la idea, la IA hace el resto.</b></p>
       <div class="cta">
@@ -223,6 +233,17 @@ dialog .x{position:absolute;top:8px;right:8px;z-index:2;background:rgba(0,0,0,.6
   </div>
 </div></section>
 
+<section class="s" id="pack"><div class="w pack">
+  <div><img src="assets/img/pack-mockup.webp" width="1400" height="1131" loading="lazy" alt="Portada y páginas interiores del pack de recursos en PDF de Aprende VideoIA"></div>
+  <div>
+    <span class="k">Incluido en el curso</span>
+    <h2>Un pack de recursos para <em>no trabarte nunca</em></h2>
+    <p>Un PDF de 15 páginas para tener abierto al lado de las clases. Lo descargas desde el aula y lo usas en este video y en todos los que vengan.</p>
+    <ul><li><svg width="18" height="18" viewBox="0 0 18 18"><path d="M3 9l4 4 8-8" stroke="#2F5BEA" stroke-width="2.4" fill="none"/></svg><div><b>Biblioteca de prompts</b> <span>listos para copiar en cada paso.</span></div></li><li><svg width="18" height="18" viewBox="0 0 18 18"><path d="M3 9l4 4 8-8" stroke="#2F5BEA" stroke-width="2.4" fill="none"/></svg><div><b>Plantilla de guion</b> <span>para pasar de tu tema a un guion claro.</span></div></li><li><svg width="18" height="18" viewBox="0 0 18 18"><path d="M3 9l4 4 8-8" stroke="#2F5BEA" stroke-width="2.4" fill="none"/></svg><div><b>3 guiones de ejemplo</b> <span>con lo que se ve en cada escena.</span></div></li><li><svg width="18" height="18" viewBox="0 0 18 18"><path d="M3 9l4 4 8-8" stroke="#2F5BEA" stroke-width="2.4" fill="none"/></svg><div><b>9 plantillas de escenas</b> <span>en 2D y 3D, para darle ritmo a tu video.</span></div></li><li><svg width="18" height="18" viewBox="0 0 18 18"><path d="M3 9l4 4 8-8" stroke="#2F5BEA" stroke-width="2.4" fill="none"/></svg><div><b>Checklist del método</b> <span>para saber siempre qué te falta.</span></div></li></ul>
+    <a class="btn pri" href="comprar/index.html" data-buy>Quiero el curso y el pack · USD 9</a>
+  </div>
+</div></section>
+
 <section class="s" id="temario"><div class="w">
   <div class="head"><div><span class="k">Temario</span><h2>Explora el aula <em>por dentro</em></h2></div>
   <p>3 módulos y 6 clases, más la bienvenida. La bienvenida es gratis: mírala ahora.</p></div>
@@ -270,7 +291,7 @@ dialog .x{position:absolute;top:8px;right:8px;z-index:2;background:rgba(0,0,0,.6
       <span class="lbl">Curso completo</span>
       <h3>Aprende VideoIA</h3>
       <div class="amt"><b>USD 9</b></div>
-      <ul><li>Bienvenida + 6 clases en 3 módulos</li><li>Tu propio video, de la idea al archivo final</li><li>Biblioteca de prompts y plantillas</li><li>Certificado verificable y comunidad</li></ul>
+      <ul><li>Bienvenida + 6 clases en 3 módulos</li><li>Tu propio video, de la idea al archivo final</li><li>Pack de recursos en PDF: prompts, 3 guiones de ejemplo y checklist</li><li>Certificado verificable y comunidad</li></ul>
       <a class="btn pri" href="comprar/index.html" data-buy>Comprar ahora</a>
       <div class="links"><a href="#faq">¿Cómo puedo pagar?</a></div>
       <p class="fine">Pagas en la moneda de tu país. Acceso al instante.</p>
