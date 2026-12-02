@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" type="image/svg+xml" href="../assets/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/aprende.css">
+<title>Gracias · Aprende VideoIA</title>
+<style>.ok{width:64px;height:64px;border-radius:50%;background:#DCFCE7;display:grid;place-items:center;margin-bottom:16px}.st{display:flex;align-items:center;gap:10px;background:#F7F8F9;border-radius:10px;padding:12px 14px;font-size:15px;margin-bottom:16px}.dot{width:10px;height:10px;border-radius:50%;background:#F59E0B;flex:none}.dot.y{background:var(--ok)}.btns{display:grid;gap:10px}</style>
+</head>
+<body class="mini">
+<header class="site"><div class="w"><a class="logo" href="../index.html"><img src="../assets/logo.svg" alt="">Aprende VideoIA</a><nav class="mn"><a class="in" href="../index.html">← Volver a la página</a></nav></div></header>
+<main><div class="w" style="display:grid;place-items:center;width:100%"><div class="box">
+  <div class="ok"><svg width="30" height="30" viewBox="0 0 30 30"><path d="M7 15l6 6 11-12" stroke="#16A34A" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <h1>¡Gracias por tu compra!</h1>
+  <p id="sub">Estamos activando tu curso. Toma solo unos segundos.</p>
+  <div class="st"><span class="dot" id="dot"></span><span id="st">Esperando la confirmación de Hotmart…</span></div>
+  <div class="btns" id="btns"></div>
+  <p class="note" id="help">¿No se activó en unos minutos? Escríbenos al WhatsApp +56 9 9399 2990 con el correo de tu compra y lo activamos enseguida.</p>
+</div></div></main>
+<script src="../js/curso.js"></script>
+<script type="module">
+import { trk } from "../js/pixel.js";
+import { auth, db, LISTO, avisoConfig, onAuthStateChanged, doc, onSnapshot, reclamarCompra, CONFIG } from "../js/firebase.js";
+avisoConfig();
+const $ = id => document.getElementById(id);
+// Compra en el navegador (se deduplica con la del servidor usando el código de la transacción)
+const q = new URLSearchParams(location.search), trx = q.get("transaction") || q.get("transaction_id");
+if (trx) { try { if (!sessionStorage.getItem("buy_" + trx)) { trk("Purchase", { currency: "USD", value: 9, content_name: "Aprende VideoIA", content_ids: ["videoia"], content_type: "product" }, "hm_" + trx); sessionStorage.setItem("buy_" + trx, "1"); } } catch (e) {} }
+const com = CONFIG.comunidad ? '<a class="btn lt" style="border-color:#25D366" href="' + esc(CONFIG.comunidad) + '" target="_blank" rel="noopener">💬 Unirme a la comunidad</a>' : "";
+function activo() {
+  $("dot").classList.add("y"); $("st").innerHTML = "<b>Acceso activado</b> · Aprende VideoIA";
+  $("sub").textContent = "Tu curso quedó activo en tu cuenta. ¡Ya puedes empezar!";
+  $("btns").innerHTML = '<a class="btn pri" href="../aula/index.html">Entrar al aula →</a>' + com; $("help").hidden = true;
+}
+if (LISTO) onAuthStateChanged(auth, u => {
+  if (!u) {
+    $("st").textContent = "Compra recibida";
+    $("sub").innerHTML = "Ahora entra o crea tu cuenta con <b>el mismo correo que usaste en Hotmart</b> y el curso aparecerá activo.";
+    $("btns").innerHTML = '<a class="btn pri" href="../cuenta/index.html?m=up&next=gracias">Crear mi cuenta</a><a class="btn lt" href="../cuenta/index.html?next=gracias">Ya tengo cuenta: ingresar</a>';
+    return;
+  }
+  let intentos = 0;
+  const off = onSnapshot(doc(db, "users", u.uid), s => {
+    if (s.data()?.access) { off(); activo(); return; }
+  }, () => {});
+  // Si compró con otro flujo (sin cuenta), probamos reclamar la compra guardada por correo
+  const tick = setInterval(async () => {
+    intentos++;
+    try { const r = await reclamarCompra(); if (r.ok) { clearInterval(tick); return; } if (r.motivo === "verificar") { $("st").textContent = "Confirma tu correo: te enviamos un enlace. Después recarga esta página."; } } catch (e) {}
+    if (intentos >= 12) { clearInterval(tick); $("st").textContent = "Tu pago aún no se confirma. Si ya pagaste, escríbenos y lo activamos."; }
+  }, 5000);
+});
+</script>
+</body>
+</html>
