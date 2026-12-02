@@ -52,6 +52,7 @@ h1#title{font-size:clamp(26px,3vw,34px)}
 .pane{display:none}.pane.on{display:block}
 .mat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .mat .bx{display:flex;flex-direction:column;gap:6px}
+.pack{display:flex;flex-direction:column;gap:12px;border-color:#C9D6FB;background:#F4F7FF}.pack .btn{align-self:flex-start}
 .soon{align-self:flex-start;font:600 11px/1 Inter,sans-serif;background:#FEF3C7;color:#92400E;border-radius:999px;padding:5px 9px}
 .cert{background:#fff;border:1px solid var(--line);border-radius:14px;padding:clamp(16px,3vw,28px)}
 .paper{aspect-ratio:1.414;width:100%;max-width:820px;margin:18px auto 0;background:#fff;border-radius:6px;box-shadow:0 2px 18px rgba(14,17,22,.12);position:relative;overflow:hidden;container-type:inline-size;font-family:Inter,sans-serif}
@@ -123,11 +124,16 @@ h1#title{font-size:clamp(26px,3vw,34px)}
     <div class="pane" id="p-material">
       <h1 style="font-size:30px;margin-bottom:6px">Material del curso</h1>
       <p style="color:var(--muted);margin:0 0 18px">Todo lo que te sirve para tu proyecto, en un solo lugar.</p>
-      <div class="mat">
-        <div class="bx"><h3>📚 Biblioteca de prompts</h3><p>Instrucciones listas para copiar en cada etapa: guion, voz, animación y toques finales.</p><span class="soon">Se agrega pronto</span></div>
-        <div class="bx"><h3>📝 Plantillas de guion</h3><p>Una estructura simple para pasar de tu tema a un guion claro.</p><span class="soon">Se agrega pronto</span></div>
-        <div class="bx"><h3>🎬 Plantillas de escenas</h3><p>Ideas de escenas 2D y 3D para que tu video tenga ritmo.</p><span class="soon">Se agrega pronto</span></div>
-        <div class="bx"><h3>🎵 Música y voces con licencia</h3><p>Qué planes permiten usar tus videos en tu negocio o venderlos.</p><span class="soon">Se agrega pronto</span></div>
+      <div class="bx pack">
+        <div><h3>📦 Pack de recursos (PDF)</h3><p>Todo en un solo archivo de 15 páginas: biblioteca de prompts para cada paso, plantilla de guion, 3 guiones de ejemplo con sus escenas, 9 plantillas de escenas 2D y 3D, la checklist del método, música y voces con licencia, y qué hacer si algo sale mal.</p></div>
+        <button class="btn pri" id="packBtn">Descargar el pack</button>
+        <div class="okmsg" id="packMsg"></div>
+      </div>
+      <div class="mat" style="margin-top:14px">
+        <div class="bx"><h3>📚 Biblioteca de prompts</h3><p>Instrucciones listas para copiar en cada etapa: guion, voz, animación y video final.</p></div>
+        <div class="bx"><h3>📝 Plantilla de guion y ejemplos</h3><p>Una estructura simple para pasar de tu tema a un guion claro, con 3 guiones de ejemplo.</p></div>
+        <div class="bx"><h3>🎬 Plantillas de escenas</h3><p>Nueve escenas 2D y 3D que dan ritmo a tu video, con cómo pedirlas.</p></div>
+        <div class="bx"><h3>🎵 Música y voces con licencia</h3><p>Qué puedes usar en tu negocio o para vender, y qué revisar.</p></div>
       </div>
     </div>
     <div class="pane" id="p-cert"><div class="cert" id="certBox"></div></div>
@@ -142,7 +148,7 @@ h1#title{font-size:clamp(26px,3vw,34px)}
 <script type="module">
 import "../js/pixel.js";
 import { auth, db, LISTO, CONFIG, avisoConfig, isAdmin, ensureProfile, onAuthStateChanged, signOut, sendEmailVerification, doc, getDoc, setDoc, onSnapshot, serverTimestamp,
-  videoURL, reclamarCompra, emitirCertificado, wa } from "../js/firebase.js";
+  videoURL, archivoURL, reclamarCompra, emitirCertificado, wa } from "../js/firebase.js";
 import { drawCertificate, downloadCertificate } from "../js/cert.js";
 avisoConfig();
 const C = CURSO;
@@ -231,6 +237,14 @@ async function renderCert() {
   $("dl").onclick = () => downloadCertificate(data, "Certificado Aprende VideoIA.pdf").catch(() => alert("No se pudo descargar. Recarga la página e intenta de nuevo."));
 }
 function tab(t) { document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.t === t)); document.querySelectorAll(".pane").forEach(p => p.classList.toggle("on", p.id === "p-" + t)); if (t === "cert") renderCert(); }
+$("packBtn").onclick = async () => {
+  const m = $("packMsg"); m.textContent = "";
+  if (!access) { m.textContent = "El pack es parte del curso completo."; return; }
+  const b = $("packBtn"); b.disabled = true; b.textContent = "Preparando…";
+  try { location.href = await archivoURL("pack-recursos.pdf"); }
+  catch (e) { m.textContent = "No se pudo descargar. Recarga la página e intenta de nuevo."; }
+  b.disabled = false; b.textContent = "Descargar el pack";
+};
 $("tabs").addEventListener("click", e => { const b = e.target.closest("button"); if (b) tab(b.dataset.t); });
 document.addEventListener("click", e => { const g = e.target.closest("[data-go]"); if (g) tab(g.dataset.go); });
 
