@@ -12,7 +12,7 @@ export const CONFIG = {
   adminEmails: ["cursos.academiadelexito@gmail.com"], // el mismo correo de firestore.rules
   hotmartCheckout: "https://pay.hotmart.com/X106785332F?off=4mjp36fj",   // link de pago del producto en Hotmart, ej. https://pay.hotmart.com/A12345678B
   pixelId: "1556821119554950",           // número del pixel de Meta (solo dígitos). Vacío = no se carga
-  whatsapp: "56993992990",
+  whatsapp: "56948525858",
   comunidad: "",         // link del grupo de la comunidad (WhatsApp o Telegram). Vacío = se oculta el botón
   sitio: "https://aprendevideoia.github.io"   // cambiar a https://aprendevideoia.com cuando el dominio esté conectado
 };
